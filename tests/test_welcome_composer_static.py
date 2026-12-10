@@ -53,6 +53,7 @@ def test_welcome_screen_embeds_shared_new_chat_composer() -> None:
     assert "border-left: 4px" not in welcome
     assert 'class="welcome-banner-cta"' in welcome
     assert "executeBannerAction(banner.cta_action)" in welcome
+    assert 'dismissBanner(banner.id, banner.permanent_dismiss === true)' in welcome
     assert "executeBannerAction(action)" in welcome_store
     assert "handleBannerHtmlClick($event)" in welcome
     assert "handleBannerHtmlClick(event)" in welcome_store

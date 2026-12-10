@@ -42,7 +42,7 @@
                                     <button class="welcome-banner-dismiss"
                                             type="button"
                                             x-show="banner.dismissible !== false"
-                                            @click.stop="$store.welcomeStore.dismissBanner(banner.id)"
+                                            @click.stop="$store.welcomeStore.dismissBanner(banner.id, banner.permanent_dismiss === true)"
                                             title="Dismiss"
                                             aria-label="Dismiss">
                                         <x-icon name="close"></x-icon>
