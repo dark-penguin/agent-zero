@@ -27,6 +27,7 @@ class UnsecuredConnectionCheck(Extension):
                          <a href="#section-auth" data-banner-action="open-modal:settings/settings.html#section-auth">
                          Configure credentials</a> in Settings → External Services → Authentication.""",
                 "dismissible": True,
+                "permanent_dismiss": True,
                 "source": "backend"
             })
         
@@ -39,6 +40,7 @@ class UnsecuredConnectionCheck(Extension):
                 "html": """Your connection is not using HTTPS. Login credentials may be transmitted in plain text. 
                          Consider using HTTPS or a secure tunnel.""",
                 "dismissible": True,
+                "permanent_dismiss": True,
                 "source": "backend"
             })
 
