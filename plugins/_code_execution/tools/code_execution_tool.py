@@ -84,7 +84,7 @@ class CodeExecution(Tool):
         session = int(self.args.get("session", 0))
         reset = coerce_bool(self.args.get("reset", False), False) or runtime_arg == "reset"
 
-        requested_destination = str(self.args.get("destination", "default") or "default")
+        requested_destination = str(self.args.get("destination", "local") or "local")
         try:
             self.destination = await resolve_code_execution_destination(
                 self.agent, requested_destination
@@ -185,7 +185,7 @@ class CodeExecution(Tool):
         if not text:
             text = f"{self.name} - {self.args['runtime'] if 'runtime' in self.args else 'unknown'}"
         session = self.args.get("session", None)
-        destination = str(self.args.get("destination", "default") or "default")
+        destination = str(self.args.get("destination", "local") or "local")
         session_text = f"[{destination}/{session}] " if session or session == 0 else ""
         return f"icon://terminal {session_text}{truncate_text_string(text, 200)}"
 

@@ -11,7 +11,7 @@ class Input(Tool):
         
         # terminal session number
         session = int(self.args.get("session", 0))
-        destination = str(self.args.get("destination", "default") or "default")
+        destination = str(self.args.get("destination", "local") or "local")
 
         from helpers.tool_policy import ensure_retired_host_tool_allowed, ensure_tool_allowed
 
