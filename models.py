@@ -123,6 +123,29 @@ def configure_litellm():
     set_litellm_params()
 
 
+def _dump_model_messages(msgs_conv: list[dict], kind: str) -> None:
+    """Debug dump of the exact message list sent to LiteLLM.
+
+    Writes each call's payload as JSON under tmp/, tagged with the call kind
+    (`main` or `utility`) in the filename, and prints a role summary so history
+    reingestion is visible at a glance. Literal \\n sequences are expanded to
+    real newlines for readability.
+    """
+    import pathlib
+
+    dump_dir = pathlib.Path("tmp")
+    dump_dir.mkdir(exist_ok=True)
+    count = int(os.environ.get("A0_DUMP_MESSAGES_COUNT", "0")) + 1
+    os.environ["A0_DUMP_MESSAGES_COUNT"] = str(count)
+    path = dump_dir / f"messages_dump_{count:04d}_{kind}.json"
+    payload = json.dumps(msgs_conv, indent=2, default=str).replace("\\n", "\n")
+    with open(path, "w", encoding="utf-8") as fp:
+        fp.write(payload)
+    roles = [m.get("role") or m.get("type") or "?" for m in msgs_conv]
+    print(f"[A0_MODEL_MESSAGES] call {count} ({kind}): {len(msgs_conv)} messages -> {path}")
+    print(f"[A0_MODEL_MESSAGES] roles: {roles}")
+
+
 def _merge_litellm_call_kwargs(*overrides: dict[str, Any] | None) -> dict[str, Any]:
     kwargs = get_litellm_global_kwargs()
     for override in overrides:
@@ -468,6 +491,9 @@ class LiteLLMChatWrapper(SimpleChatModel):
         configure_litellm()
         msgs = self._convert_messages(messages)
 
+        # Debug dump of the exact message list sent to LiteLLM
+        _dump_model_messages(msgs, "main")
+
         # Apply rate limiting if configured
         apply_rate_limiter_sync(self.a0_model_conf, str(msgs))
 
@@ -491,6 +517,9 @@ class LiteLLMChatWrapper(SimpleChatModel):
     ) -> Iterator[ChatGenerationChunk]:
         configure_litellm()
         msgs = self._convert_messages(messages)
+
+        # Debug dump of the exact message list sent to LiteLLM
+        _dump_model_messages(msgs, "main")
 
         # Apply rate limiting if configured
         apply_rate_limiter_sync(self.a0_model_conf, str(msgs))
@@ -519,6 +548,9 @@ class LiteLLMChatWrapper(SimpleChatModel):
     ) -> AsyncIterator[ChatGenerationChunk]:
         configure_litellm()
         msgs = self._convert_messages(messages)
+
+        # Debug dump of the exact message list sent to LiteLLM
+        _dump_model_messages(msgs, "main")
 
         # Apply rate limiting if configured
         await apply_rate_limiter(self.a0_model_conf, str(msgs))
@@ -566,6 +598,9 @@ class LiteLLMChatWrapper(SimpleChatModel):
 
         # convert to litellm format
         msgs_conv = self._convert_messages(messages, explicit_caching=explicit_caching)
+
+        # Debug dump of the exact message list sent to LiteLLM
+        _dump_model_messages(msgs_conv, "utility")
 
         # Apply rate limiting if configured
         limiter = await apply_rate_limiter(
@@ -684,6 +719,9 @@ class LiteLLMChatWrapper(SimpleChatModel):
             messages.append(HumanMessage(content=user_message))
 
         msgs_conv = self._convert_messages(messages, explicit_caching=explicit_caching)
+
+        # Debug dump of the exact message list sent to LiteLLM
+        _dump_model_messages(msgs_conv, "main")
 
         limiter = await apply_rate_limiter(
             self.a0_model_conf, str(msgs_conv), rate_limiter_callback
