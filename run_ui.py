@@ -5,6 +5,8 @@ from helpers.print_style import PrintStyle
 from helpers.server_startup import run_uvicorn_with_retries
 from helpers.ui_server import UiServerRuntime, configure_process_environment
 
+import faulthandler
+
 
 def run():
     configure_process_environment()
@@ -49,6 +51,7 @@ def start_web_server(server_runtime: UiServerRuntime, host: str, port: int) -> N
         access_log=server_runtime.access_log_enabled(),
         ws="wsproto",
     )
+    faulthandler.dump_traceback_later(30, exit=True)
 
 
 def create_flush_callback():
