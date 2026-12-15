@@ -1,5 +1,6 @@
 import { createStore } from "/js/AlpineStore.js";
 import { callJsonApi } from "/js/api.js";
+import { isMobileUserAgent } from "/js/surface-keyboard.js";
 import {
   sendJsonData,
   getContext,
@@ -187,6 +188,11 @@ const model = {
 
     // Update selection state (will also persist to localStorage)
     this.setSelected(id);
+
+    // Close sidebar on mobile after selecting a different chat.
+    if (isMobileUserAgent()) {
+      sidebarStore.close();
+    }
 
     // In push mode, context switching triggers a new `state_request` via setContext().
     // Keep polling only as a degraded-mode fallback.
